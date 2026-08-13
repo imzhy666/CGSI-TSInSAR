@@ -48,8 +48,17 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-The tested environment used Python 3.8.19, NumPy 1.23.5, Pandas 1.5.3,
-SciPy 1.10.1, and scikit-learn 1.3.2.
+## Computational environment
+
+All Python-based analyses were performed using Python 3.8.19 with NumPy 1.23.5,
+Pandas 1.5.3, SciPy 1.10.1, scikit-learn 1.3.2, Statsmodels 0.14.1, Rasterio
+1.3.11, and GeoPandas 0.13.2.
+
+The random seed was fixed at 42 for PCA, K-means++ clustering, sensitivity
+checks, and synthetic experiments unless otherwise stated.
+
+The full vertical-component GLS-MHT-B processing was run on a workstation with
+an Intel Core i7-12700F CPU, 20 logical processors, and 64 GB RAM.
 
 ## Run the full demo workflow
 
