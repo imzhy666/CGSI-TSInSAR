@@ -2,4 +2,4 @@ __pycache__/
 *.pyc
 .venv/
 outputs/
-
+gcm-diagnose.log
