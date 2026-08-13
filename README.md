@@ -23,14 +23,6 @@ manageable.
 - `src/cgsi_tsinsar/`: core selector and clustering utilities.
 - `data/roi_sample/`: compact ROI sample input data, when generated or supplied.
 - `demo_outputs/`: precomputed CSV outputs from one demo run, when supplied.
-- `figures/`: selected manuscript figures documenting the workflow and clustering
-  results.
-
-The included manuscript figures are:
-
-- `figures/Fig2_workflow.png`: overall workflow of the clustering-guided and statistically constrained TS-InSAR framework.
-- `figures/Fig4_GLS_MHT_B_workflow.png`: pixel-wise GLS-MHT-B inference and BY-FDR control workflow.
-- `figures/Fig8_clustering_groups.png`: vertical and east-west clustering-derived kinematic groups.
 
 ## Data format
 
