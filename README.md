@@ -4,7 +4,7 @@ This repository contains a compact, cleaned version of the code used for the
 paper:
 
 **A Clustering-Guided Statistical Inference Workflow for Large-Area TS-InSAR
-Time-Series Interpretation: A Case Study in the Menyuan Permafrost Region**
+Deformation Interpretation: A Case Study in the Menyuan Permafrost Region**
 
 The package is designed for reproducibility review. It reproduces the main
 processing logic on a public sample subset rather than the full 1.8-million-pixel
