@@ -17,9 +17,9 @@ manageable.
 - `scripts/00_prepare_sample_data.py`: optional helper for authors to create the sample subset from full local ASC/DESC LOS CSV files.
 - `scripts/01_fuse_tracks.py`: spatial matching of ascending and descending LOS time series using a descending-track Delaunay mesh.
 - `scripts/02_joint_inversion.py`: joint least-squares inversion from ASC/DESC LOS to vertical and east-west time series.
-- `scripts/03_cluster_timeseries.py`: PCA feature extraction and weighted K-means++ clustering.
+- `scripts/03_cluster_timeseries.py`: per-series standardization, PCA feature extraction, and weighted K-means++ clustering.
 - `scripts/04_run_gls_mht.py`: pixel-wise GLS-MHT-B model identification for the vertical component.
-- `scripts/05_fdr_summary.py`: Benjamini-Yekutieli FDR summary.
+- `scripts/05_fdr_summary.py`: matched nested tests for periodic/ramp components and Benjamini-Yekutieli FDR summaries.
 - `src/cgsi_tsinsar/`: core selector and clustering utilities.
 - `data/roi_sample/`: compact ROI sample input data, when generated or supplied.
 - `demo_outputs/`: precomputed CSV outputs from one demo run, when supplied.
@@ -51,8 +51,8 @@ pip install -r requirements.txt
 ## Computational environment
 
 All Python-based analyses were performed using Python 3.8.19 with NumPy 1.23.5,
-Pandas 1.5.3, SciPy 1.10.1, scikit-learn 1.3.2, Statsmodels 0.14.1, Rasterio
-1.3.11, and GeoPandas 0.13.2.
+Pandas 1.5.3, SciPy 1.10.1, scikit-learn 1.3.2, kneed 0.8.5, Statsmodels
+0.14.1, Rasterio 1.3.11, and GeoPandas 0.13.2.
 
 The random seed was fixed at 42 for PCA, K-means++ clustering, sensitivity
 checks, and synthetic experiments unless otherwise stated.
@@ -73,9 +73,9 @@ This executes the workflow in the following order:
 
 1. Match ascending and descending LOS points.
 2. Invert matched LOS observations into vertical and east-west time series.
-3. Cluster the vertical time series using PCA and weighted K-means++.
+3. Standardize each time series and cluster the vertical trajectories using PCA and recursive weighted K-means++.
 4. Run pixel-wise GLS-MHT-B model identification for the vertical component.
-5. Apply BY-FDR summary statistics.
+5. Run matched component tests and apply BY-FDR within each selected family.
 
 Outputs are written to `outputs/` as CSV data products and summary tables. If
 `demo_outputs/` is included in the archive, it contains one precomputed run of
@@ -88,7 +88,7 @@ python scripts/01_fuse_tracks.py --asc data/roi_sample/ascending --desc data/roi
 python scripts/02_joint_inversion.py --matched-dir outputs/01_matched --outdir outputs/02_inversion --lam 0.3 --reg-order 2
 python scripts/03_cluster_timeseries.py --input-dir outputs/02_inversion/Vv --outdir outputs/03_clustering/Vertical --tag Vertical --clusters 7
 python scripts/04_run_gls_mht.py --ts-dir outputs/02_inversion/Vv --clusters outputs/03_clustering/Vertical/Vertical_clusters.csv --outdir outputs/04_gls_mht --max-points 2000
-python scripts/05_fdr_summary.py --input-dir outputs/04_gls_mht --outdir outputs/05_fdr --q 0.02
+python scripts/05_fdr_summary.py --input-dir outputs/04_gls_mht --timeseries-dir outputs/02_inversion/Vv --outdir outputs/05_fdr --q 0.02
 ```
 
 `--max-points` in Stage 4 is used only to keep the public demo fast. The default
@@ -99,6 +99,11 @@ default demo to a fast subset. Remove these options to run the full sample.
 The default demo uses a fixed `--max-edge 150` m because edge-length diagnostics
 are unstable on small spatial subsets. For the full dataset, omit `--max-edge`
 to use the automatic edge-threshold diagnostic.
+
+The demo fixes the cluster number at the full-data diagnostic values (`7` for
+the vertical component and `4` for the east-west component). In the full study,
+these values were first retained from the split-and-evaluate diagnostics and
+were then fixed for the production run.
 
 ## Create the sample subset from full local data
 
@@ -121,3 +126,8 @@ time axis and full valid-pixel set. Large intermediate files and full-resolution
 outputs are not included in the compact package because of data volume, but the
 cleaned scripts and sample data reproduce the computational workflow and tabular
 output formats used in the manuscript.
+
+Because the public ROI is much smaller than the full study area, its retained
+PCA dimension, cluster composition, and model/FDR fractions can differ from the
+regional values reported in the paper. The demo verifies execution and output
+structure; it is not intended to reproduce the full-area numerical results.

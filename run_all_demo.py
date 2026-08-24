@@ -93,6 +93,8 @@ def main() -> None:
             "scripts/05_fdr_summary.py",
             "--input-dir",
             str(outputs / "04_gls_mht"),
+            "--timeseries-dir",
+            str(outputs / "02_inversion" / "Vv"),
             "--outdir",
             str(outputs / "05_fdr"),
             "--q",
